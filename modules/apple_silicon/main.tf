@@ -1,31 +1,33 @@
 resource "scaleway_vpc" "this" {
-  name                             = join("-", [var.name, "vpc"])
-  tags                             = var.tags
-  enable_routing                   = var.enable_routing
-  enable_custom_routes_propagation = var.enable_custom_routes_propagation
-  region                           = var.region
+  count                            = length(var.vpc)
+  name                             = join("-", [lookup(var.vpc[count.index], "name"), "vpc"])
+  tags                             = lookup(var.vpc[count.index], "tags")
+  enable_routing                   = lookup(var.vpc[count.index], "enable_routing")
+  enable_custom_routes_propagation = lookup(var.vpc[count.index], "enable_custom_routes_propagation")
+  region                           = lookup(var.vpc[count.index], "region")
   project_id                       = data.scaleway_account_project.this.project_id
 }
 
 resource "scaleway_vpc_private_network" "this" {
-  name                              = join("-", [var.name, "private-network"])
-  tags                              = var.tags
-  project_id                        = data.scaleway_account_project.this.project_id
-  vpc_id                            = scaleway_vpc.this.id
-  region                            = var.region
-  enable_default_route_propagation = var.enable_default_route_propagation
+  count                            = length(var.vpc) == "0" ? "0" : length(var.private_network)
+  name                             = join("-", [lookup(var.private_network[count.index], "name"), "private-network"])
+  tags                             = lookup(var.private_network[count.index], "tags")
+  project_id                       = data.scaleway_account_project.this.project_id
+  vpc_id                           = element(scaleway_vpc.this.*.id, lookup(var.private_network[count.index], "vpc_id"))
+  region                           = lookup(var.private_network[count.index], "region")
+  enable_default_route_propagation = lookup(var.private_network[count.index], "enable_default_route_propagation")
 
   dynamic "ipv4_subnet" {
-    for_each = var.ipv4_subnet != null ? [""] : []
+    for_each = lookup(var.private_network[count.index], "ipv4_subnet") != null ? [""] : []
     content {
-      subnet = var.ipv4_subnet
+      subnet = lookup(ipv4_subnet.value, "subnet")
     }
   }
 
   dynamic "ipv6_subnets" {
-    for_each = var.ipv6_subnets != null ? [""] : []
+    for_each = lookup(var.private_network[count.index], "ipv6_subnets") != null ? [""] : []
     content {
-      subnet = var.ipv6_subnets
+      subnet = lookup(ipv6_subnets.value, "subnet")
     }
   }
   depends_on = [
@@ -34,13 +36,18 @@ resource "scaleway_vpc_private_network" "this" {
 }
 
 resource "scaleway_apple_silicon_server" "this" {
-  type             = var.server_type
-  name             = join("-", [var.name, "apple"])
-  zone             = var.zone
-  project_id       = data.scaleway_account_project.this.project_id
-  enable_vpc       = true
+  count      = length(var.apple)
+  type       = lookup(var.apple[count.index], "type")
+  name       = join("-", [lookup(var.apple[count.index], "name"), "apple"])
+  zone       = lookup(var.apple[count.index], "zone")
+  project_id = data.scaleway_account_project.this.project_id
+  enable_vpc = lookup(var.apple[count.index], "enable_vpc")
 
-  private_network {
-    id = scaleway_vpc_private_network.this.id
+  dynamic "private_network" {
+    for_each = lookup(var.apple[count.index], "private_network") == null ? [] : [""]
+    iterator = pn
+    content {
+      id = element(scaleway_vpc_private_network.this.*.id, lookup(pn.value, "private_network_id"))
+    }
   }
 }

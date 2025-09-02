@@ -3,46 +3,47 @@ variable "project_name" {
 }
 
 variable "tags" {
-  type = list(string)
+  type    = list(string)
   default = []
 }
 
-variable "name" {
-  type = string
+variable "vpc" {
+  type = list(object({
+    id                               = string
+    name                             = string
+    tags                             = optional(list(string))
+    enable_routing                   = optional(bool)
+    enable_custom_routes_propagation = optional(bool)
+    region                           = optional(list(string))
+  }))
 }
 
-variable "enable_routing" {
-  type = bool
+variable "private_network" {
+  type = list(object({
+    id                               = string
+    name                             = string
+    tags                             = optional(list(string))
+    vpc_id                           = optional(string)
+    region                           = optional(string)
+    enable_default_route_propagation = optional(bool)
+    ipv4_subnet = optional(list(object({
+      subnet = string
+    })))
+    ipv6_subnets = optional(list(object({
+      subnet = string
+    })))
+  }))
 }
 
-variable "enable_custom_routes_propagation" {
-  type = bool
-}
-
-variable "region" {
-  type = string
-  default = null
-}
-
-variable "enable_default_route_propagation" {
-  type = bool
-}
-
-variable "ipv4_subnet" {
-  type    = string
-  default = null
-}
-
-variable "ipv6_subnets" {
-  type    = string
-  default = null
-}
-
-variable "server_type" {
-  type = string
-}
-
-variable "zone" {
-  type = string
-  default = null
+variable "apple" {
+  type = list(object({
+    id         = string
+    type       = string
+    name       = string
+    zone       = optional(string)
+    enable_vpc = optional(bool)
+    private_network = optional(list(object({
+      private_network_id = string
+    })))
+  }))
 }

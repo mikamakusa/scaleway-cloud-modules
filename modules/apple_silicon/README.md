@@ -16,14 +16,31 @@ No modules.
 
 ## Examples
 ```hcl
+provider "scaleway" {}
+
 module "apple" {
-  source                           = "../"
-  enable_custom_routes_propagation = false
-  enable_default_route_propagation = false
-  enable_routing                   = false
-  name                             = "apple"
-  project_name                     = "myproject"
-  server_type                      = "M1-M"
+  source = "../"
+  apple = [{
+    id   = "0"
+    name = "vpc-apple-silicon"
+  }]
+  private_network = [{
+    id     = "2"
+    name   = "pn-apple-silicon"
+    vpc_id = "0"
+  }]
+  project_name = "myproject"
+  vpc = [{
+    id         = "4"
+    name       = "TestAccServerEnableVPC"
+    type       = "M2-M"
+    enable_vpc = true
+    private_network = [
+      {
+        private_network_id = "2"
+      }
+    ]
+  }]
 }
 ```
 
@@ -40,17 +57,11 @@ module "apple" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| <a name="input_enable_custom_routes_propagation"></a> [enable\_custom\_routes\_propagation](#input\_enable\_custom\_routes\_propagation) | n/a | `bool` | n/a | yes |
-| <a name="input_enable_default_route_propagation"></a> [enable\_default\_route\_propagation](#input\_enable\_default\_route\_propagation) | n/a | `bool` | n/a | yes |
-| <a name="input_enable_routing"></a> [enable\_routing](#input\_enable\_routing) | n/a | `bool` | n/a | yes |
-| <a name="input_ipv4_subnet"></a> [ipv4\_subnet](#input\_ipv4\_subnet) | n/a | `string` | `null` | no |
-| <a name="input_ipv6_subnets"></a> [ipv6\_subnets](#input\_ipv6\_subnets) | n/a | `string` | `null` | no |
-| <a name="input_name"></a> [name](#input\_name) | n/a | `string` | n/a | yes |
+| <a name="input_apple"></a> [apple](#input\_apple) | n/a | <pre>list(object({<br/>    id         = string<br/>    type       = string<br/>    name       = string<br/>    zone       = optional(string)<br/>    enable_vpc = optional(bool)<br/>    private_network = optional(list(object({<br/>      private_network_id = string<br/>    })))<br/>  }))</pre> | n/a | yes |
+| <a name="input_private_network"></a> [private\_network](#input\_private\_network) | n/a | <pre>list(object({<br/>    id                               = string<br/>    name                             = string<br/>    tags                             = optional(list(string))<br/>    vpc_id                           = optional(string)<br/>    region                           = optional(string)<br/>    enable_default_route_propagation = optional(bool)<br/>    ipv4_subnet = optional(list(object({<br/>      subnet = string<br/>    })))<br/>    ipv6_subnets = optional(list(object({<br/>      subnet = string<br/>    })))<br/>  }))</pre> | n/a | yes |
 | <a name="input_project_name"></a> [project\_name](#input\_project\_name) | n/a | `string` | n/a | yes |
-| <a name="input_region"></a> [region](#input\_region) | n/a | `string` | `null` | no |
-| <a name="input_server_type"></a> [server\_type](#input\_server\_type) | n/a | `string` | n/a | yes |
 | <a name="input_tags"></a> [tags](#input\_tags) | n/a | `list(string)` | `[]` | no |
-| <a name="input_zone"></a> [zone](#input\_zone) | n/a | `string` | `null` | no |
+| <a name="input_vpc"></a> [vpc](#input\_vpc) | n/a | <pre>list(object({<br/>    id                               = string<br/>    name                             = string<br/>    tags                             = optional(list(string))<br/>    enable_routing                   = optional(bool)<br/>    enable_custom_routes_propagation = optional(bool)<br/>    region                           = optional(list(string))<br/>  }))</pre> | n/a | yes |
 
 ## Outputs
 
