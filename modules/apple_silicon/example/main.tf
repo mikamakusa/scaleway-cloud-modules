@@ -1,23 +1,11 @@
 provider "scaleway" {}
 
 module "apple" {
-  source = "../"
-  vpcs = [
-    {
-      name = "vpc-apple-silicon"
-      private_network = [
-        {
-          name = "pn-apple-silicon"
-        }
-      ]
-    }
-  ]
-  ipv4_subnet = "192.168.0.0/24"
-  apple_silicon_servers = [
-    {
-      name       = "TestAccServerEnableVPC"
-      type       = "M2-M"
-      enable_vpc = true
-    }
-  ]
+  source                           = "../"
+  enable_custom_routes_propagation = false
+  enable_default_route_propagation = false
+  enable_routing                   = false
+  name                             = "apple"
+  project_name                     = "myproject"
+  server_type                      = "M1-M"
 }

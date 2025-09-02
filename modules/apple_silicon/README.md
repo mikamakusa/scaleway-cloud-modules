@@ -14,9 +14,18 @@
 
 No modules.
 
-## Usage
-
-- [apple_silicon_server](example/main.tf)
+## Examples
+```hcl
+module "apple" {
+  source                           = "../"
+  enable_custom_routes_propagation = false
+  enable_default_route_propagation = false
+  enable_routing                   = false
+  name                             = "apple"
+  project_name                     = "myproject"
+  server_type                      = "M1-M"
+}
+```
 
 ## Resources
 
@@ -31,10 +40,17 @@ No modules.
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| <a name="input_apple_silicon_servers"></a> [apple\_silicon\_servers](#input\_apple\_silicon\_servers) | n/a | <pre>list(object({<br/>    type             = string<br/>    name             = optional(string)<br/>    zone             = optional(string)<br/>    enable_vpc       = optional(bool)<br/>  }))</pre> | `[]` | no |
+| <a name="input_enable_custom_routes_propagation"></a> [enable\_custom\_routes\_propagation](#input\_enable\_custom\_routes\_propagation) | n/a | `bool` | n/a | yes |
+| <a name="input_enable_default_route_propagation"></a> [enable\_default\_route\_propagation](#input\_enable\_default\_route\_propagation) | n/a | `bool` | n/a | yes |
+| <a name="input_enable_routing"></a> [enable\_routing](#input\_enable\_routing) | n/a | `bool` | n/a | yes |
 | <a name="input_ipv4_subnet"></a> [ipv4\_subnet](#input\_ipv4\_subnet) | n/a | `string` | `null` | no |
 | <a name="input_ipv6_subnets"></a> [ipv6\_subnets](#input\_ipv6\_subnets) | n/a | `string` | `null` | no |
-| <a name="input_vpcs"></a> [vpcs](#input\_vpcs) | n/a | <pre>list(object({<br/>    name                             = optional(string)<br/>    tags                             = optional(list(string))<br/>    enable_routing                   = optional(bool)<br/>    enable_custom_routes_propagation = optional(bool)<br/>    region                           = optional(string)<br/>    private_network = optional(list(object({<br/>      name                             = optional(string)<br/>      tags                             = optional(list(string))<br/>      region                           = optional(string)<br/>      enable_default_route_propagation = optional(bool)<br/>    })))<br/>  }))</pre> | `[]` | no |
+| <a name="input_name"></a> [name](#input\_name) | n/a | `string` | n/a | yes |
+| <a name="input_project_name"></a> [project\_name](#input\_project\_name) | n/a | `string` | n/a | yes |
+| <a name="input_region"></a> [region](#input\_region) | n/a | `string` | `null` | no |
+| <a name="input_server_type"></a> [server\_type](#input\_server\_type) | n/a | `string` | n/a | yes |
+| <a name="input_tags"></a> [tags](#input\_tags) | n/a | `list(string)` | `[]` | no |
+| <a name="input_zone"></a> [zone](#input\_zone) | n/a | `string` | `null` | no |
 
 ## Outputs
 

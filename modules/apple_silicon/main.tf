@@ -1,21 +1,19 @@
 resource "scaleway_vpc" "this" {
-  for_each                         = { for vpc in var.vpcs : vpc.name => vpc }
-  name                             = each.value.name
-  tags                             = each.value.tags
-  enable_routing                   = each.value.enable_routing
-  enable_custom_routes_propagation = each.value.enable_custom_routes_propagation
-  region                           = each.value.region
+  name                             = join("-", [var.name, "vpc"])
+  tags                             = var.tags
+  enable_routing                   = var.enable_routing
+  enable_custom_routes_propagation = var.enable_custom_routes_propagation
+  region                           = var.region
   project_id                       = data.scaleway_account_project.this.project_id
 }
 
 resource "scaleway_vpc_private_network" "this" {
-  for_each                          = { for vpc in var.vpcs : vpc.name => vpc if contains(keys(vpc), "private_network") && vpc.private_network != null }
-  name                              = lookup(each.value, "name")
-  tags                              = lookup(each.value, "tags")
+  name                              = join("-", [var.name, "private-network"])
+  tags                              = var.tags
   project_id                        = data.scaleway_account_project.this.project_id
-  vpc_id                            = scaleway_vpc.this[each.key].id
-  region                            = scaleway_vpc.this[each.key].region
-  enable_default_route_propagation = lookup(each.value, "enable_default_route_propagation")
+  vpc_id                            = scaleway_vpc.this.id
+  region                            = var.region
+  enable_default_route_propagation = var.enable_default_route_propagation
 
   dynamic "ipv4_subnet" {
     for_each = var.ipv4_subnet != null ? [""] : []
@@ -30,17 +28,19 @@ resource "scaleway_vpc_private_network" "this" {
       subnet = var.ipv6_subnets
     }
   }
+  depends_on = [
+    scaleway_vpc.this
+  ]
 }
 
 resource "scaleway_apple_silicon_server" "this" {
-  for_each         = { for server in var.apple_silicon_servers : server.type => server }
-  type             = each.value.type
-  name             = each.value.name
-  zone             = each.value.zone
+  type             = var.server_type
+  name             = join("-", [var.name, "apple"])
+  zone             = var.zone
   project_id       = data.scaleway_account_project.this.project_id
-  enable_vpc       = each.value.enable_vpc
+  enable_vpc       = true
 
   private_network {
-    id = scaleway_vpc_private_network.this[0].id
+    id = scaleway_vpc_private_network.this.id
   }
 }
